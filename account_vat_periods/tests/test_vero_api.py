@@ -998,17 +998,17 @@ class TestVeroAPI(TransactionCase):
             ('amount_type', '=', 'percent'), ('amount', '=', 25.5), ('price_include', '=', False)], limit=1)
         self.assertTrue(source_tax, 'The Finnish test chart must have a 25.5% sales tax')
         tax = source_tax.copy({'name': 'Vero regression 25.5%'})
-        # The installed Finnish MIS template reads fi_320 for the high rate.
+        # The installed Finnish MIS template reads fi_301 for the high rate.
         # Configure this isolated fixture explicitly rather than relying on
         # unrelated custom tax mappings in a database used for development.
-        tags = self.env['account.account.tag'].search([('name', 'in', ['+fi_320', '-fi_320']), ('applicability', '=', 'taxes')])
-        for name in ('+fi_320', '-fi_320'):
+        tags = self.env['account.account.tag'].search([('name', 'in', ['+fi_301', '-fi_301']), ('applicability', '=', 'taxes')])
+        for name in ('+fi_301', '-fi_301'):
             if not tags.filtered(lambda tag: tag.name == name):
                 tags |= self.env['account.account.tag'].create({'name': name, 'applicability': 'taxes'})
         tax.invoice_repartition_line_ids.filtered(lambda line: line.repartition_type == 'tax').write({
-            'tag_ids': [Command.set(tags.filtered(lambda tag: tag.name == '+fi_320').ids)]})
+            'tag_ids': [Command.set(tags.filtered(lambda tag: tag.name == '+fi_301').ids)]})
         tax.refund_repartition_line_ids.filtered(lambda line: line.repartition_type == 'tax').write({
-            'tag_ids': [Command.set(tags.filtered(lambda tag: tag.name == '-fi_320').ids)]})
+            'tag_ids': [Command.set(tags.filtered(lambda tag: tag.name == '-fi_301').ids)]})
         account = self.env['account.account'].search([('company_ids', 'in', self.company.id), ('account_type', '=', 'income')], limit=1)
         customer = self.env['res.partner'].create({'name': 'Domestic VAT regression customer'})
         posted = self.env['account.move']
